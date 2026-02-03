@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>اشتريلي - تسوق ذكي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body { box-sizing: border-box; }
+    * { font-family: 'Tajawal', sans-serif; }
+    
+    .slide-menu {
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .slide-menu.open { transform: translateX(0); }
+    
+    .cart-panel {
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .cart-panel.open { transform: translateY(0); }
+    
+    .product-card {
+      transition: all 0.3s ease;
+    }
+    .product-card.selected {
+      border-color: #10b981;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-bounce:active { transform: scale(0.95); }
+    
+    .nav-item {
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .nav-item.active {
+      color: #10b981;
+      transform: translateY(-2px);
+    }
+    
+    .page { display: none; }
+    .page.active { display: block; }
+    
+    .overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .toast {
+      animation: slideUp 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; }
+    }
+    
+    .pulse-dot {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.7; }
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    
+    input:focus, select:focus { outline: none; }
+    
+    .report-panel {
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .report-panel.open { transform: translateY(0); }
+    
+    .shake {
+      animation: shake 0.5s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    .success-animation {
+      animation: successPop 0.5s ease;
+    }
+    @keyframes successPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .category-btn {
+      transition: all 0.3s ease;
+    }
+    .category-btn.active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      transform: scale(1.05);
+    }
+    
+    .badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: bold;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gray-50 overflow-x-hidden">
+  <div id="app" class="h-full flex flex-col"><!-- Header -->
+   <header class="gradient-bg text-white px-4 py-3 flex items-center justify-between shadow-lg z-50 relative"><button id="menuBtn" class="p-2 hover:bg-white/20 rounded-lg transition">
+     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+     </svg></button>
+    <div class="flex items-center gap-2"><span class="text-xl font-bold" id="storeName">اشتريلي</span>
+     <svg class="w-7 h-7" fill="currentColor" viewbox="0 0 24 24"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.6L5.2 14c-.1.3-.2.6-.2 1 0 1.1.9 2 2 2h12v-2H7.4c-.1 0-.2-.1-.2-.2v-.1l.9-1.7h7.4c.8 0 1.4-.4 1.7-1l3.6-6.5c.1-.2.2-.4.2-.6 0-.5-.4-1-1-1H5.2L4.3 2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
+     </svg>
+    </div>
+    <div class="w-10"></div>
+   </header><!-- Slide Menu -->
+   <div id="overlay" class="overlay fixed inset-0 bg-black/50 z-40"></div>
+   <nav id="slideMenu" class="slide-menu fixed top-0 right-0 h-full w-72 bg-white shadow-2xl z-50 flex flex-col">
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center gap-3">
+      <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+       <svg class="w-10 h-10" fill="currentColor" viewbox="0 0 24 24"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z" />
+       </svg>
+      </div>
+      <div>
+       <p class="font-bold text-lg" id="menuUserName">مرحباً</p>
+       <p class="text-sm opacity-80" id="menuUserPhone">سجل دخولك</p>
+      </div>
+     </div>
+    </div>
+    <div class="flex-1 p-4">
+     <p class="text-gray-500 text-sm mb-3">تواصل معنا</p>
+     <div class="flex gap-3 mb-6"><a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white hover:scale-110 transition">
+       <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24">
+        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+       </svg></a> <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="w-12 h-12 bg-gradient-to-br from-purple-600 to-pink-500 rounded-full flex items-center justify-center text-white hover:scale-110 transition">
+       <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+       </svg></a> <a href="https://wa.me/7795740688" target="_blank" rel="noopener noreferrer" class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white hover:scale-110 transition">
+       <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+       </svg></a>
+     </div><button id="reportBtn" class="w-full bg-red-50 text-red-600 p-4 rounded-xl flex items-center gap-3 hover:bg-red-100 transition mb-4">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg><span class="font-bold">الإبلاغ عن مشكلة</span> </button>
+    </div>
+    <div class="p-4 border-t">
+     <p class="text-xs text-gray-400 text-center">إصدار 1.0 | جميع الحقوق محفوظة</p>
+    </div>
+   </nav><!-- Report Panel -->
+   <div id="reportPanel" class="report-panel fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 p-6">
+    <div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
+    <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">📢 الإبلاغ عن مشكلة</h3><textarea id="reportText" class="w-full h-32 border-2 border-gray-200 rounded-xl p-4 text-right resize-none focus:border-purple-500 transition" placeholder="اكتب تفاصيل المشكلة هنا..."></textarea> <button id="submitReport" class="w-full gradient-bg text-white py-4 rounded-xl font-bold mt-4 btn-bounce"> إرسال البلاغ </button>
+   </div><!-- Main Content -->
+   <main class="flex-1 overflow-y-auto pb-20"><!-- Home Page -->
+    <div id="homePage" class="page active"><!-- Categories Filter -->
+     <div class="sticky top-0 bg-white shadow-md z-10 p-3 overflow-x-auto">
+      <div id="categoriesFilter" class="flex gap-2 pb-2" style="min-width: max-content;"><!-- Categories will be injected here -->
+      </div>
+     </div>
+     <div class="p-4">
+      <div class="mb-4">
+       <h2 class="text-2xl font-bold text-gray-800 mb-1">🛒 تسوق الآن</h2>
+       <p class="text-gray-500 text-sm" id="categoryDescription">جميع المنتجات</p>
+      </div><!-- Products Grid -->
+      <div id="productsGrid" class="grid grid-cols-2 gap-3"><!-- Products will be injected here -->
+      </div>
+     </div>
+    </div><!-- Orders Page -->
+    <div id="ordersPage" class="page p-4">
+     <div class="mb-4">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">📦 طلباتي</h2>
+      <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white p-4 rounded-2xl">
+       <p class="text-sm opacity-80">إجمالي المشتريات</p>
+       <p class="text-3xl font-bold" id="totalSpent">0 د.ع</p>
+      </div>
+     </div>
+     <div id="ordersList" class="space-y-3"><!-- Orders will be injected here -->
+     </div>
+    </div><!-- Discounts Page -->
+    <div id="discountsPage" class="page p-4">
+     <div class="mb-4">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">🎁 الخصومات</h2>
+      <p class="text-gray-500">أدخل كود الخصم للحصول على عروض مميزة</p>
+     </div>
+     <div class="bg-white rounded-2xl shadow-lg p-6 mb-4">
+      <div class="flex gap-2 mb-4"><input type="text" id="discountInput" class="flex-1 border-2 border-gray-200 rounded-xl px-4 py-3 text-center font-bold text-lg focus:border-purple-500 transition" placeholder="أدخل الكود"> <button id="applyDiscount" class="gradient-bg text-white px-6 py-3 rounded-xl font-bold btn-bounce"> تطبيق </button>
+      </div>
+      <div id="discountMessage" class="text-center"></div>
+     </div>
+     <div class="space-y-3">
+      <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-4 rounded-2xl">
+       <p class="font-bold text-lg">🔥 SAVE50</p>
+       <p class="text-sm opacity-90">خصم 50% على جميع المنتجات</p>
+      </div>
+      <div class="bg-gradient-to-r from-blue-400 to-cyan-500 text-white p-4 rounded-2xl">
+       <p class="font-bold text-lg">🚚 FREESHIP</p>
+       <p class="text-sm opacity-90">توصيل مجاني لطلبك</p>
+      </div>
+      <div class="bg-gradient-to-r from-pink-400 to-rose-500 text-white p-4 rounded-2xl">
+       <p class="font-bold text-lg">⭐ VIP20</p>
+       <p class="text-sm opacity-90">خصم 20% للعملاء المميزين</p>
+      </div>
+     </div>
+    </div><!-- Settings Page -->
+    <div id="settingsPage" class="page p-4">
+     <div class="mb-4">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">⚙️ الإعدادات</h2>
+     </div>
+     <div class="bg-white rounded-2xl shadow-lg p-6 mb-4">
+      <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-4">
+       <svg class="w-12 h-12 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z" />
+       </svg>
+      </div>
+      <div class="space-y-4">
+       <div><label class="block text-gray-600 text-sm mb-1">الاسم الثلاثي</label> <input type="text" id="userName" class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:border-purple-500 transition" placeholder="أدخل اسمك الكامل">
+       </div>
+       <div><label class="block text-gray-600 text-sm mb-1">رقم الهاتف</label> <input type="tel" id="userPhone" class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:border-purple-500 transition" placeholder="07XX XXX XXXX">
+       </div>
+       <div><label class="block text-gray-600 text-sm mb-1">عنوان السكن</label> <input type="text" id="userAddress" class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:border-purple-500 transition" placeholder="المدينة / المنطقة / أقرب نقطة دالة">
+       </div><button id="saveSettings" class="w-full gradient-bg text-white py-4 rounded-xl font-bold btn-bounce"> 💾 حفظ البيانات </button>
+      </div>
+     </div>
+     <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+      <h3 class="font-bold text-amber-800 mb-2">📜 سياسة الخصوصية</h3>
+      <p class="text-sm text-amber-700 leading-relaxed">بياناتك محمية ومشفرة لدينا. نستخدم معلوماتك فقط لإتمام عمليات التوصيل.</p>
+      <div class="mt-3 bg-red-100 border border-red-300 rounded-xl p-3">
+       <p class="text-red-700 font-bold text-sm text-center">⚠️ تنبيه مهم: بعد تأكيد الطلب لا يمكن إلغاؤه أو تعديله</p>
+      </div>
+     </div>
+    </div>
+   </main><!-- Cart Panel -->
+   <div id="cartPanel" class="cart-panel fixed bottom-16 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-30 max-h-96 overflow-y-auto">
+    <div class="sticky top-0 bg-white p-4 border-b">
+     <div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-2"></div>
+     <h3 class="text-lg font-bold text-center">🛍️ سلة التسوق</h3>
+    </div>
+    <div id="cartItems" class="p-4 space-y-2"><!-- Cart items will be injected here -->
+    </div>
+    <div class="sticky bottom-0 bg-white border-t p-4">
+     <div class="flex justify-between mb-2"><span class="text-gray-600">المجموع:</span> <span class="font-bold" id="cartSubtotal">0 د.ع</span>
+     </div>
+     <div class="flex justify-between mb-2"><span class="text-gray-600">التوصيل:</span> <span class="font-bold" id="cartDelivery">2,000 د.ع</span>
+     </div>
+     <div class="flex justify-between mb-2" id="discountRow" style="display:none;"><span class="text-green-600">الخصم:</span> <span class="font-bold text-green-600" id="cartDiscount">0 د.ع</span>
+     </div>
+     <div class="flex justify-between text-lg mb-3"><span class="font-bold">الإجمالي:</span> <span class="font-bold text-purple-600" id="cartTotal">2,000 د.ع</span>
+     </div>
+     <div class="mb-3"><input type="text" id="cartDiscountCode" class="w-full border-2 border-gray-200 rounded-xl px-4 py-2 text-center text-sm focus:border-purple-500 transition" placeholder="كود الخصم (اختياري)">
+     </div><button id="orderNowBtn" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-4 rounded-xl font-bold text-lg btn-bounce flex items-center justify-center gap-2">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+      </svg> اطلب الآن </button>
+    </div>
+   </div><!-- Confirmation Modal -->
+   <div id="confirmModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center success-animation">
+     <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+      </svg>
+     </div>
+     <h3 class="text-2xl font-bold text-gray-800 mb-2">تم الطلب بنجاح! 🎉</h3>
+     <p class="text-gray-600 mb-4">سيتم التواصل معك قريباً لتأكيد التوصيل</p>
+     <div class="bg-red-50 border border-red-200 rounded-xl p-3 mb-4">
+      <p class="text-red-600 text-sm font-bold">⚠️ ملاحظة: الطلب مؤكد ولا يمكن إلغاؤه</p>
+     </div><button id="closeModal" class="w-full gradient-bg text-white py-3 rounded-xl font-bold"> حسناً </button>
+    </div>
+   </div><!-- Location Permission Modal -->
+   <div id="locationModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" style="display:none;">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center">
+     <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+     </div>
+     <h3 class="text-xl font-bold text-gray-800 mb-2">📍 تحديد موقعك</h3>
+     <p class="text-gray-600 mb-4">نحتاج الإذن لتحديد موقعك لتسهيل عملية التوصيل</p>
+     <div class="flex gap-2"><button id="allowLocation" class="flex-1 gradient-bg text-white py-3 rounded-xl font-bold"> السماح </button> <button id="denyLocation" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold"> لاحقاً </button>
+     </div>
+    </div>
+   </div><!-- Bottom Navigation -->
+   <nav class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-40">
+    <div class="flex justify-around py-2"><button class="nav-item active flex flex-col items-center p-2" data-page="home">
+      <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+      </svg><span class="text-xs mt-1">الرئيسية</span> </button> <button class="nav-item flex flex-col items-center p-2" data-page="orders">
+      <div class="relative">
+       <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+       </svg><span id="ordersCount" class="badge" style="display:none;">0</span>
+      </div><span class="text-xs mt-1">طلباتي</span> </button> <button class="nav-item flex flex-col items-center p-2" data-page="discounts">
+      <div class="relative">
+       <div class="pulse-dot absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
+       <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z" />
+       </svg>
+      </div><span class="text-xs mt-1">خصومات</span> </button> <button class="nav-item flex flex-col items-center p-2" data-page="settings">
+      <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+      </svg><span class="text-xs mt-1">الإعدادات</span> </button>
+    </div><!-- Cart Toggle --> <button id="cartToggle" class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-green-500 to-emerald-600 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center" style="display:none;"> <span id="cartCount" class="font-bold text-lg">0</span> </button>
+   </nav><!-- Toast Container -->
+   <div id="toastContainer" class="fixed top-20 left-4 right-4 z-50 pointer-events-none"></div>
+  </div>
+  <script>
+    // ==================== Configuration ====================
+    const TELEGRAM_BOT_TOKEN = '8243456752:AAEmpTN94oUqQnGHyNa17TKpp1Kpjm4Cby0';
+    const TELEGRAM_CHAT_ID = '7795740688';
+    
+    // Categories
+    const categories = [
+      { id: 'all', name: 'الكل', emoji: '🏪' },
+      { id: 'vegetables', name: 'الخضروات والفواكه', emoji: '🥬' },
+      { id: 'legumes', name: 'البقوليات', emoji: '🌾' },
+      { id: 'drinks', name: 'المشروبات الغازية', emoji: '🥤' },
+      { id: 'natural_drinks', name: 'المشروبات الطبيعية', emoji: '🧃' },
+      { id: 'dairy', name: 'الأجبان والألبان', emoji: '🧀' },
+      { id: 'sweets', name: 'الحلويات والمكسرات', emoji: '🍬' },
+      { id: 'pickles', name: 'الطرشي والبهارات', emoji: '🫙' },
+      { id: 'meat', name: 'اللحوم والمواد الغذائية', emoji: '🍖' },
+      { id: 'eggs', name: 'البيض', emoji: '🥚' }
+    ];
+    
+    // Products Database
+    const products = [
+      // الخضروات والفواكه
+      { id: 1, name: 'برتقال', category: 'vegetables', emoji: '🍊', price: 3000 },
+      { id: 2, name: 'تفاح', category: 'vegetables', emoji: '🍎', price: 2500 },
+      { id: 3, name: 'موز', category: 'vegetables', emoji: '🍌', price: 2000 },
+      { id: 4, name: 'عنب', category: 'vegetables', emoji: '🍇', price: 4500 },
+      { id: 5, name: 'فراولة', category: 'vegetables', emoji: '🍓', price: 5000 },
+      { id: 6, name: 'طماطم', category: 'vegetables', emoji: '🍅', price: 1500 },
+      { id: 7, name: 'خيار', category: 'vegetables', emoji: '🥒', price: 1200 },
+      { id: 8, name: 'بطاطا', category: 'vegetables', emoji: '🥔', price: 1000 },
+      { id: 9, name: 'جزر', category: 'vegetables', emoji: '🥕', price: 1500 },
+      { id: 10, name: 'بصل', category: 'vegetables', emoji: '🧅', price: 800 },
+      { id: 11, name: 'ثوم', category: 'vegetables', emoji: '🧄', price: 3000 },
+      { id: 12, name: 'ليمون', category: 'vegetables', emoji: '🍋', price: 2000 },
+      
+      // البقوليات
+      { id: 13, name: 'عدس', category: 'legumes', emoji: '🫘', price: 2500 },
+      { id: 14, name: 'حمص', category: 'legumes', emoji: '🫘', price: 3000 },
+      { id: 15, name: 'فاصوليا', category: 'legumes', emoji: '🫘', price: 2800 },
+      { id: 16, name: 'ماش', category: 'legumes', emoji: '🫘', price: 3500 },
+      
+      // المشروبات الغازية
+      { id: 17, name: 'بيبسي', category: 'drinks', emoji: '🥤', price: 750 },
+      { id: 18, name: 'كوكاكولا', category: 'drinks', emoji: '🥤', price: 750 },
+      { id: 19, name: 'سفن اب', category: 'drinks', emoji: '🥤', price: 750 },
+      { id: 20, name: 'ميرندا', category: 'drinks', emoji: '🥤', price: 750 },
+      
+      // المشروبات الطبيعية
+      { id: 21, name: 'عصير برتقال', category: 'natural_drinks', emoji: '🧃', price: 1500 },
+      { id: 22, name: 'عصير تفاح', category: 'natural_drinks', emoji: '🧃', price: 1500 },
+      { id: 23, name: 'عصير مانجو', category: 'natural_drinks', emoji: '🧃', price: 2000 },
+      { id: 24, name: 'ماء', category: 'natural_drinks', emoji: '💧', price: 500 },
+      
+      // الأجبان والألبان
+      { id: 25, name: 'جبن أبيض', category: 'dairy', emoji: '🧀', price: 4000 },
+      { id: 26, name: 'لبن', category: 'dairy', emoji: '🥛', price: 1500 },
+      { id: 27, name: 'زبادي', category: 'dairy', emoji: '🥛', price: 1000 },
+      { id: 28, name: 'قيمر', category: 'dairy', emoji: '🧈', price: 3500 },
+      
+      // الحلويات والمكسرات
+      { id: 29, name: 'شوكولاتة', category: 'sweets', emoji: '🍫', price: 2000 },
+      { id: 30, name: 'بسكويت', category: 'sweets', emoji: '🍪', price: 1500 },
+      { id: 31, name: 'كاجو', category: 'sweets', emoji: '🥜', price: 8000 },
+      { id: 32, name: 'لوز', category: 'sweets', emoji: '🌰', price: 7000 },
+      
+      // الطرشي والبهارات
+      { id: 33, name: 'طرشي مخلل', category: 'pickles', emoji: '🫙', price: 2500 },
+      { id: 34, name: 'كركم', category: 'pickles', emoji: '🧂', price: 500 },
+      { id: 35, name: 'فلفل أسود', category: 'pickles', emoji: '🧂', price: 500 },
+      { id: 36, name: 'كمون', category: 'pickles', emoji: '🧂', price: 500 },
+      
+      // اللحوم والمواد الغذائية
+      { id: 37, name: 'دجاج', category: 'meat', emoji: '🍗', price: 6000 },
+      { id: 38, name: 'لحم غنم', category: 'meat', emoji: '🥩', price: 12000 },
+      { id: 39, name: 'سمك', category: 'meat', emoji: '🐟', price: 8000 },
+      { id: 40, name: 'أرز', category: 'meat', emoji: '🍚', price: 3500 },
+      
+      // البيض
+      { id: 41, name: 'بيض', category: 'eggs', emoji: '🥚', price: 250 }
+    ];
+    
+    // Quantity options based on category
+    const quantityOptions = {
+      vegetables: ['ربع', 'نص', '¾', 'كيلو', 'كيلو ونص', '2 كيلو', '2 ونص', '3 كيلو', '3 ونص', '4 كيلو', '4 ونص', '5 كيلو'],
+      legumes: ['ربع', 'نص', '¾', 'كيلو', 'كيلو ونص', '2 كيلو', '2 ونص', '3 كيلو', '3 ونص', '4 كيلو', '4 ونص', '5 كيلو'],
+      drinks: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '15', '20', '24'],
+      natural_drinks: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12'],
+      dairy: ['ربع', 'نص', '¾', 'كيلو', 'كيلو ونص', '2 كيلو', '2 ونص', '3 كيلو'],
+      sweets: ['ربع', 'نص', '¾', 'كيلو', 'كيلو ونص', '2 كيلو'],
+      pickles: ['ربع', 'نص', '¾', 'كيلو', 'كيلو ونص', '2 كيلو', '2 ونص', '3 كيلو'],
+      meat: ['ربع', 'نص', '¾', 'كيلو', 'كيلو ونص', '2 كيلو', '2 ونص', '3 كيلو', '3 ونص', '4 كيلو', '4 ونص', '5 كيلو'],
+      eggs: ['250', '500', '750', '1000', '1250', '1500', '1750', '2000', '2500', '3000']
+    };
+    
+    const quantityValues = {
+      'ربع': 0.25, 'نص': 0.5, '¾': 0.75, 'كيلو': 1, 'كيلو ونص': 1.5,
+      '2 كيلو': 2, '2 ونص': 2.5, '3 كيلو': 3, '3 ونص': 3.5,
+      '4 كيلو': 4, '4 ونص': 4.5, '5 كيلو': 5,
+      '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, '12': 12, '15': 15, '20': 20, '24': 24,
+      '250': 250, '500': 500, '750': 750, '1000': 1000, '1250': 1250, '1500': 1500, '1750': 1750, '2000': 2000, '2500': 2500, '3000': 3000
+    };
+    
+    // Discount Codes Database
+    const discountCodes = {
+      'SAVE50': { discount: 50, type: 'percent', maxUses: 100, used: 0, active: true, description: 'خصم 50%' },
+      'FREESHIP': { discount: 0, type: 'freeShipping', maxUses: 50, used: 0, active: true, description: 'توصيل مجاني' },
+      'VIP20': { discount: 20, type: 'percent', maxUses: 20, used: 0, active: true, description: 'خصم 20%' }
+    };
+    
+    // ==================== State ====================
+    let cart = {};
+    let orders = [];
+    let appliedDiscount = null;
+    let userLocation = null;
+    let deliveryFee = 2000;
+    let currentCategory = 'all';
+    let visitCount = parseInt(localStorage.getItem('visitCount') || '0') + 1;
+    localStorage.setItem('visitCount', visitCount.toString());
+    
+    // Default Config
+    const defaultConfig = {
+      store_name: 'اشتريلي',
+      delivery_fee: '2000',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      background_color: '#f9fafb',
+      text_color: '#1f2937',
+      accent_color: '#10b981'
+    };
+    
+    let config = { ...defaultConfig };
+    
+    // ==================== SDK Initialization ====================
+    const dataHandler = {
+      onDataChanged(data) {
+        orders = data.filter(d => d.type === 'order');
+        updateOrdersUI();
+      }
+    };
+    
+    async function initApp() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...defaultConfig, ...newConfig };
+            applyConfig();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.primary_color || defaultConfig.primary_color,
+                set: (v) => window.elementSdk.setConfig({ primary_color: v })
+              },
+              {
+                get: () => cfg.accent_color || defaultConfig.accent_color,
+                set: (v) => window.elementSdk.setConfig({ accent_color: v })
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['store_name', cfg.store_name || defaultConfig.store_name],
+            ['delivery_fee', cfg.delivery_fee || defaultConfig.delivery_fee]
+          ])
+        });
+      }
+      
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Data SDK init failed');
+        }
+      }
+      
+      // Load saved user data
+      loadUserData();
+      
+      // Render categories
+      renderCategories();
+      
+      // Render products
+      renderProducts();
+      
+      // Setup event listeners
+      setupEventListeners();
+      
+      // Send visit notification
+      sendVisitNotification();
+      
+      // Apply initial config
+      applyConfig();
+    }
+    
+    function applyConfig() {
+      document.getElementById('storeName').textContent = config.store_name;
+      deliveryFee = parseInt(config.delivery_fee) || 2000;
+      updateCartUI();
+    }
+    
+    // ==================== Telegram Functions ====================
+    async function sendToTelegram(message) {
+      try {
+        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text: message,
+            parse_mode: 'HTML'
+          })
+        });
+      } catch (e) {
+        console.error('Telegram error:', e);
+      }
+    }
+    
+    function sendVisitNotification() {
+      const msg = `🌐 <b>زيارة جديدة للموقع</b>\n\n📊 عدد الزيارات الكلي: ${visitCount}\n⏰ الوقت: ${new Date().toLocaleString('ar-IQ')}`;
+      sendToTelegram(msg);
+    }
+    
+    // ==================== User Data ====================
+    function loadUserData() {
+      const saved = localStorage.getItem('userData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        document.getElementById('userName').value = data.name || '';
+        document.getElementById('userPhone').value = data.phone || '';
+        document.getElementById('userAddress').value = data.address || '';
+        updateMenuUser(data);
+      }
+      
+      const savedOrders = localStorage.getItem('orders');
+      if (savedOrders) {
+        orders = JSON.parse(savedOrders);
+        updateOrdersUI();
+      }
+    }
+    
+    function saveUserData() {
+      const data = {
+        name: document.getElementById('userName').value,
+        phone: document.getElementById('userPhone').value,
+        address: document.getElementById('userAddress').value
+      };
+      localStorage.setItem('userData', JSON.stringify(data));
+      updateMenuUser(data);
+      showToast('تم حفظ البيانات بنجاح ✅', 'success');
+      
+      // Send to Telegram
+      const msg = `👤 <b>تسجيل دخول جديد</b>\n\n📛 الاسم: ${data.name}\n📱 الرقم: ${data.phone}\n📍 العنوان: ${data.address}\n⏰ الوقت: ${new Date().toLocaleString('ar-IQ')}`;
+      sendToTelegram(msg);
+    }
+    
+    function updateMenuUser(data) {
+      document.getElementById('menuUserName').textContent = data.name || 'مرحباً';
+      document.getElementById('menuUserPhone').textContent = data.phone || 'سجل دخولك';
+    }
+    
+    // ==================== Categories ====================
+    function renderCategories() {
+      const filter = document.getElementById('categoriesFilter');
+      filter.innerHTML = categories.map(cat => `
+        <button class="category-btn ${currentCategory === cat.id ? 'active' : 'bg-white'} px-4 py-2 rounded-full whitespace-nowrap shadow-md font-bold text-sm flex items-center gap-2" data-category="${cat.id}">
+          <span class="text-lg">${cat.emoji}</span>
+          <span>${cat.name}</span>
+        </button>
+      `).join('');
+      
+      // Add event listeners
+      filter.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const category = e.currentTarget.dataset.category;
+          filterCategory(category);
+        });
+      });
+    }
+    
+    function filterCategory(categoryId) {
+      currentCategory = categoryId;
+      renderCategories();
+      renderProducts();
+      
+      const cat = categories.find(c => c.id === categoryId);
+      document.getElementById('categoryDescription').textContent = cat.name;
+    }
+    
+    // ==================== Products ====================
+    function getQuantityUnit(category) {
+      if (category === 'drinks' || category === 'natural_drinks') return 'عدد';
+      if (category === 'eggs') return 'دينار';
+      if (category === 'pickles' && category !== 'eggs') return 'كيلو';
+      return 'كيلو';
+    }
+    
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      const filteredProducts = currentCategory === 'all' 
+        ? products 
+        : products.filter(p => p.category === currentCategory);
+      
+      if (filteredProducts.length === 0) {
+        grid.innerHTML = '<p class="col-span-2 text-center text-gray-500 py-8">لا توجد منتجات في هذا القسم</p>';
+        return;
+      }
+      
+      grid.innerHTML = filteredProducts.map(p => {
+        const cat = categories.find(c => c.id === p.category);
+        const quantities = quantityOptions[p.category] || ['كيلو'];
+        const unit = getQuantityUnit(p.category);
+        
+        return `
+          <div class="product-card bg-white rounded-2xl shadow-md p-3 border-2 border-transparent ${cart[p.id] ? 'selected' : ''}" data-id="${p.id}">
+            <div class="text-5xl text-center mb-2">${p.emoji}</div>
+            <h3 class="font-bold text-gray-800 text-center mb-1 text-sm">${p.name}</h3>
+            <p class="text-purple-600 font-bold text-center mb-1 text-xs">${p.price.toLocaleString()} د.ع/${unit}</p>
+            <p class="text-gray-400 text-xs text-center mb-2">${cat.name}</p>
+            <select class="quantity-select w-full border-2 rounded-lg p-2 text-xs mb-2 focus:border-purple-500 transition" data-id="${p.id}">
+              <option value="">اختر الكمية</option>
+              ${quantities.map(q => `<option value="${q}" ${cart[p.id]?.quantity === q ? 'selected' : ''}>${q} ${unit === 'دينار' ? 'د.ع' : ''}</option>`).join('')}
+            </select>
+            ${cart[p.id] ? `
+              <div class="flex items-center justify-between">
+                <span class="text-green-600 text-xs font-bold">✓ تم الإضافة</span>
+                <button class="remove-btn text-red-500 text-xs font-bold hover:text-red-700" data-id="${p.id}">حذف</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      
+      // Add event listeners
+      grid.querySelectorAll('.quantity-select').forEach(select => {
+        select.addEventListener('change', (e) => {
+          const id = parseInt(e.target.dataset.id);
+          const quantity = e.target.value;
+          if (quantity) {
+            addToCart(id, quantity);
+          }
+        });
+      });
+      
+      grid.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = parseInt(e.target.dataset.id);
+          removeFromCart(id);
+        });
+      });
+    }
+    
+    function addToCart(productId, quantity) {
+      const product = products.find(p => p.id === productId);
+      let total;
+      
+      if (product.category === 'eggs') {
+        // For eggs, quantity IS the price
+        total = quantityValues[quantity];
+      } else {
+        // For everything else, multiply price by quantity value
+        total = product.price * quantityValues[quantity];
+      }
+      
+      cart[productId] = {
+        ...product,
+        quantity,
+        total
+      };
+      renderProducts();
+      updateCartUI();
+      showToast(`تمت إضافة ${product.name} 🛒`, 'success');
+    }
+    
+    function removeFromCart(productId) {
+      delete cart[productId];
+      renderProducts();
+      updateCartUI();
+    }
+    
+    // ==================== Cart ====================
+    function updateCartUI() {
+      const items = Object.values(cart);
+      const count = items.length;
+      const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+      
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('cartToggle').style.display = count > 0 ? 'flex' : 'none';
+      
+      // Cart items
+      document.getElementById('cartItems').innerHTML = items.map(item => `
+        <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${item.emoji}</span>
+            <div>
+              <p class="font-bold text-sm">${item.name}</p>
+              <p class="text-xs text-gray-500">${item.quantity} ${getQuantityUnit(item.category)}</p>
+            </div>
+          </div>
+          <p class="font-bold text-purple-600 text-sm">${item.total.toLocaleString()} د.ع</p>
+        </div>
+      `).join('');
+      
+      // Calculate totals
+      let discount = 0;
+      let actualDelivery = deliveryFee;
+      
+      if (appliedDiscount) {
+        if (appliedDiscount.type === 'percent') {
+          discount = subtotal * (appliedDiscount.discount / 100);
+        } else if (appliedDiscount.type === 'freeShipping') {
+          actualDelivery = 0;
+        }
+      }
+      
+      const total = subtotal - discount + actualDelivery;
+      
+      document.getElementById('cartSubtotal').textContent = `${subtotal.toLocaleString()} د.ع`;
+      document.getElementById('cartDelivery').textContent = actualDelivery === 0 ? 'مجاني 🎉' : `${actualDelivery.toLocaleString()} د.ع`;
+      document.getElementById('cartDiscount').textContent = `-${discount.toLocaleString()} د.ع`;
+      document.getElementById('discountRow').style.display = discount > 0 ? 'flex' : 'none';
+      document.getElementById('cartTotal').textContent = `${total.toLocaleString()} د.ع`;
+    }
+    
+    // ==================== Orders ====================
+    async function placeOrder() {
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+      
+      if (!userData.name || !userData.phone || !userData.address) {
+        showToast('يرجى تسجيل بياناتك أولاً في الإعدادات ⚙️', 'error');
+        navigateTo('settings');
+        return;
+      }
+      
+      const items = Object.values(cart);
+      if (items.length === 0) {
+        showToast('السلة فارغة 🛒', 'error');
+        return;
+      }
+      
+      // Show location modal
+      document.getElementById('locationModal').style.display = 'flex';
+    }
+    
+    async function confirmOrder(withLocation = false) {
+      document.getElementById('locationModal').style.display = 'none';
+      
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+      const items = Object.values(cart);
+      const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+      
+      let discount = 0;
+      let actualDelivery = deliveryFee;
+      const discountCode = document.getElementById('cartDiscountCode').value.toUpperCase();
+      
+      if (discountCode && discountCodes[discountCode]) {
+        const code = discountCodes[discountCode];
+        if (code.active && code.used < code.maxUses) {
+          if (code.type === 'percent') {
+            discount = subtotal * (code.discount / 100);
+          } else if (code.type === 'freeShipping') {
+            actualDelivery = 0;
+          }
+          code.used++;
+        }
+      }
+      
+      const total = subtotal - discount + actualDelivery;
+      
+      // Get location if allowed
+      let locationUrl = 'غير متوفر';
+      if (withLocation && navigator.geolocation) {
+        try {
+          const pos = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 });
+          });
+          locationUrl = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+        } catch (e) {
+          locationUrl = 'لم يتم السماح بتحديد الموقع';
+        }
+      }
+      
+      // Create order
+      const order = {
+        type: 'order',
+        user_name: userData.name,
+        user_phone: userData.phone,
+        user_address: userData.address,
+        order_items: JSON.stringify(items.map(i => ({ name: i.name, quantity: i.quantity, price: i.total }))),
+        order_total: total,
+        order_date: new Date().toISOString(),
+        order_status: 'pending',
+        discount_code: discountCode || '',
+        timestamp: new Date().toISOString()
+      };
+      
+      // Save to Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(order);
+        if (!result.isOk) {
+          showToast('حدث خطأ، يرجى المحاولة مرة أخرى', 'error');
+          return;
+        }
+      }
+      
+      // Save locally
+      orders.push({ ...order, id: Date.now() });
+      localStorage.setItem('orders', JSON.stringify(orders));
+      
+      // Send to Telegram
+      const itemsList = items.map(i => `• ${i.name} (${i.quantity}) - ${i.total.toLocaleString()} د.ع`).join('\n');
+      const msg = `🛒 <b>طلب جديد!</b>\n\n👤 الاسم: ${userData.name}\n📱 الرقم: ${userData.phone}\n📍 العنوان: ${userData.address}\n🗺 الموقع: ${locationUrl}\n\n📦 <b>المنتجات:</b>\n${itemsList}\n\n💰 المجموع: ${subtotal.toLocaleString()} د.ع\n🚚 التوصيل: ${actualDelivery === 0 ? 'مجاني' : actualDelivery.toLocaleString() + ' د.ع'}\n${discount > 0 ? `🏷 الخصم: -${discount.toLocaleString()} د.ع\n🎫 كود الخصم: ${discountCode}` : ''}\n\n💵 <b>الإجمالي: ${total.toLocaleString()} د.ع</b>\n\n⏰ ${new Date().toLocaleString('ar-IQ')}`;
+      sendToTelegram(msg);
+      
+      // Clear cart
+      cart = {};
+      appliedDiscount = null;
+      document.getElementById('cartDiscountCode').value = '';
+      renderProducts();
+      updateCartUI();
+      closeCartPanel();
+      updateOrdersUI();
+      
+      // Show confirmation
+      document.getElementById('confirmModal').style.display = 'flex';
+    }
+    
+    function updateOrdersUI() {
+      const list = document.getElementById('ordersList');
+      const totalSpent = orders.reduce((sum, o) => sum + (o.order_total || 0), 0);
+      
+      document.getElementById('totalSpent').textContent = `${totalSpent.toLocaleString()} د.ع`;
+      
+      const ordersCountEl = document.getElementById('ordersCount');
+      if (orders.length > 0) {
+        ordersCountEl.style.display = 'flex';
+        ordersCountEl.textContent = orders.length;
+      } else {
+        ordersCountEl.style.display = 'none';
+      }
+      
+      if (orders.length === 0) {
+        list.innerHTML = '<p class="text-center text-gray-500 py-8">لا توجد طلبات بعد 📦</p>';
+        return;
+      }
+      
+      list.innerHTML = orders.map(order => {
+        const date = new Date(order.order_date);
+        const hoursPassed = (Date.now() - date.getTime()) / (1000 * 60 * 60);
+        const status = hoursPassed >= 1 ? 'منتهي' : 'تم الطلب';
+        const statusColor = hoursPassed >= 1 ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700';
+        const items = JSON.parse(order.order_items || '[]');
+        
+        return `
+          <div class="bg-white rounded-2xl shadow-md p-4">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="text-xs ${statusColor} px-3 py-1 rounded-full font-bold">${status}</span>
+                <p class="text-xs text-gray-500 mt-2">${date.toLocaleDateString('ar-IQ')} - ${date.toLocaleTimeString('ar-IQ')}</p>
+              </div>
+              <p class="font-bold text-purple-600">${(order.order_total || 0).toLocaleString()} د.ع</p>
+            </div>
+            <div class="space-y-1">
+              ${items.map(item => `
+                <div class="flex justify-between text-sm">
+                  <span class="text-gray-600">${item.name} (${item.quantity})</span>
+                  <span>${item.price.toLocaleString()} د.ع</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).reverse().join('');
+    }
+    
+    // ==================== Discounts ====================
+    function applyDiscountCode() {
+      const code = document.getElementById('discountInput').value.toUpperCase();
+      const messageEl = document.getElementById('discountMessage');
+      
+      if (!discountCodes[code]) {
+        messageEl.innerHTML = '<p class="text-red-500 font-bold shake">❌ كود غير صالح</p>';
+        document.getElementById('discountInput').classList.add('border-red-500');
+        setTimeout(() => document.getElementById('discountInput').classList.remove('border-red-500'), 500);
+        return;
+      }
+      
+      const discount = discountCodes[code];
+      
+      if (!discount.active) {
+        messageEl.innerHTML = '<p class="text-red-500 font-bold">⏰ هذا الكود منتهي الصلاحية</p>';
+        return;
+      }
+      
+      if (discount.used >= discount.maxUses) {
+        messageEl.innerHTML = '<p class="text-red-500 font-bold">😔 تم استخدام هذا الكود بالكامل</p>';
+        return;
+      }
+      
+      appliedDiscount = discount;
+      document.getElementById('cartDiscountCode').value = code;
+      messageEl.innerHTML = `<p class="text-green-500 font-bold success-animation">✅ تم تطبيق الكود: ${discount.description}</p>`;
+      updateCartUI();
+      showToast('تم تطبيق كود الخصم 🎉', 'success');
+    }
+    
+    // ==================== Report ====================
+    function submitReport() {
+      const text = document.getElementById('reportText').value.trim();
+      if (!text) {
+        showToast('يرجى كتابة تفاصيل المشكلة', 'error');
+        return;
+      }
+      
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+      const msg = `🚨 <b>بلاغ عن مشكلة</b>\n\n👤 المستخدم: ${userData.name || 'غير مسجل'}\n📱 الرقم: ${userData.phone || 'غير متوفر'}\n\n📝 <b>المشكلة:</b>\n${text}\n\n⏰ ${new Date().toLocaleString('ar-IQ')}`;
+      sendToTelegram(msg);
+      
+      document.getElementById('reportText').value = '';
+      document.getElementById('reportPanel').classList.remove('open');
+      showToast('تم إرسال البلاغ بنجاح ✅', 'success');
+    }
+    
+    // ==================== Navigation ====================
+    function navigateTo(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      
+      document.getElementById(`${page}Page`).classList.add('active');
+      document.querySelector(`[data-page="${page}"]`).classList.add('active');
+    }
+    
+    // ==================== UI Helpers ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-green-500',
+        error: 'bg-red-500',
+        info: 'bg-blue-500'
+      };
+      
+      const toast = document.createElement('div');
+      toast.className = `toast ${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg mb-2 text-center font-bold`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      
+      setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function closeCartPanel() {
+      document.getElementById('cartPanel').classList.remove('open');
+    }
+    
+    // ==================== Event Listeners ====================
+    function setupEventListeners() {
+      // Menu toggle
+      document.getElementById('menuBtn').addEventListener('click', () => {
+        document.getElementById('slideMenu').classList.add('open');
+        document.getElementById('overlay').classList.add('open');
+      });
+      
+      document.getElementById('overlay').addEventListener('click', () => {
+        document.getElementById('slideMenu').classList.remove('open');
+        document.getElementById('overlay').classList.remove('open');
+      });
+      
+      // Navigation
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => navigateTo(item.dataset.page));
+      });
+      
+      // Cart toggle
+      document.getElementById('cartToggle').addEventListener('click', () => {
+        document.getElementById('cartPanel').classList.toggle('open');
+      });
+      
+      // Order button
+      document.getElementById('orderNowBtn').addEventListener('click', placeOrder);
+      
+      // Location modal
+      document.getElementById('allowLocation').addEventListener('click', () => confirmOrder(true));
+      document.getElementById('denyLocation').addEventListener('click', () => confirmOrder(false));
+      
+      // Confirmation modal
+      document.getElementById('closeModal').addEventListener('click', () => {
+        document.getElementById('confirmModal').style.display = 'none';
+      });
+      
+      // Settings save
+      document.getElementById('saveSettings').addEventListener('click', saveUserData);
+      
+      // Discount apply
+      document.getElementById('applyDiscount').addEventListener('click', applyDiscountCode);
+      
+      // Report
+      document.getElementById('reportBtn').addEventListener('click', () => {
+        document.getElementById('slideMenu').classList.remove('open');
+        document.getElementById('overlay').classList.remove('open');
+        document.getElementById('reportPanel').classList.add('open');
+      });
+      
+      document.getElementById('submitReport').addEventListener('click', submitReport);
+      
+      // Close report panel on outside click
+      document.addEventListener('click', (e) => {
+        const panel = document.getElementById('reportPanel');
+        if (panel.classList.contains('open') && !panel.contains(e.target) && e.target.id !== 'reportBtn') {
+          panel.classList.remove('open');
+        }
+      });
+    }
+    
+    // ==================== Initialize ====================
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c851b87b0c62e40',t:'MTc3MDE1NTA0NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
